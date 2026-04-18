@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мостик - ELT Workshop</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #614c65; color: #f3e5f5; display: flex; padding: 20px; gap: 30px; height: 100vh; margin: 0; box-sizing: border-box; }
+        .editor-panel, .preview-panel { background-color: #4a364d; padding: 25px; border-radius: 15px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .editor-panel { width: 45%; display: flex; flex-direction: column; overflow-y: auto; }
+        .preview-panel { width: 55%; display: flex; flex-direction: column; position: relative; padding-bottom: 40px;}
+        
+        h1, h2 { color: #e1bee7; font-weight: 700; letter-spacing: 1px; font-size: 28px; margin-top: 0; text-align: center; }
+        h3 { color: #ce93d8; font-size: 16px; margin-bottom: 10px; border-bottom: 1px solid #7b1fa2; padding-bottom: 5px; margin-top: 25px;}
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 13px; color: #e1bee7;}
+        input[type="text"], input[type="url"], input[type="number"], select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #7b1fa2; background-color: #614c65; color: #fff; box-sizing: border-box; font-family: 'Poppins', sans-serif; font-size: 13px; }
+        input[type="color"] { padding: 0; border: none; width: 40px; height: 30px; border-radius: 5px; cursor: pointer;}
+        input[type="range"] { width: 100%; accent-color: #e1bee7; cursor: pointer; }
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: #ce93d8; cursor: pointer; }
+        textarea { resize: vertical; min-height: 100px; white-space: pre; overflow-wrap: normal; overflow-x: auto;}
+        
+        .flex-row { display: flex; gap: 15px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+        .color-group { display: flex; align-items: center; background: #614c65; padding: 5px 12px; border-radius: 8px; border: 1px solid #7b1fa2; gap: 10px; flex: 1; justify-content: center;}
+        
+        #previewFrame { width: 100%; flex: 1; border: 2px solid #7b1fa2; border-radius: 10px; background-color: #000; }
+        button.gen-btn { background: #ce93d8; color: #3e2723; padding: 15px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 700; transition: 0.2s; letter-spacing: 1px;}
+        button.gen-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(206, 147, 216, 0.6); }
+        
+        #generated-code { height: 80px; margin-top: 10px; color: #a7d129; font-family: monospace; font-size: 11px;}
+        .copyright { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+    </style>
+</head>
+<body>
+
+    <div class="editor-panel">
+        <h1>Редактор "Мостик"</h1>
+        
+        <div class="flex-row">
+            <div class="form-group" style="flex:1;">
+                <label>Язык интерфейса</label>
+                <select id="uiLang" onchange="debounceGenerate()">
+                    <option value="EN">English</option>
+                    <option value="RU">Русский</option>
+                    <option value="ES">Español</option>
+                    <option value="FR">Français</option>
+                    <option value="DE">Deutsch</option>
+                    <option value="IT">Italiano</option>
+                    <option value="PT">Português</option>
+                    <option value="TR">Türkçe</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex:1;">
+                <label>Кол-во жизней</label>
+                <input type="number" id="maxMistakes" value="3" min="1" max="10" onchange="debounceGenerate()">
+            </div>
+        </div>
+        <div class="flex-row">
+            <div class="form-group" style="flex:1;">
+                <label>Таймер (сек на вопрос)</label>
+                <input type="number" id="timerSec" value="0" min="0" onchange="debounceGenerate()">
+            </div>
+            <div class="form-group" style="flex:1; display:flex; align-items:center;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:15px; font-size: 14px;">
+                    <input type="checkbox" id="useDayNight" checked onchange="debounceGenerate()">
+                    Смена "День/Ночь"
+                </label>
+            </div>
+        </div>
+
+        <h3>Оформление & Шрифты</h3>
+        <div class="flex-row">
+            <div class="form-group" style="flex:1;">
+                <label>Шрифт вопросов</label>
+                <select id="fontFamily" onchange="debounceGenerate()">
+                    <option value="'Montserrat', sans-serif">Montserrat</option>
+                    <option value="'Russo One', sans-serif">Russo One</option>
+                    <option value="'Caveat', cursive">Caveat</option>
+                    <option value="'Kurale', serif">Kurale</option>
+                    <option value="'Comfortaa', sans-serif">Comfortaa</option>
+                    <option value="'Amatic SC', cursive">Amatic SC</option>
+                    <option value="'Oswald', sans-serif">Oswald</option>
+                    <option value="'Playfair Display', serif">Playfair Display</option>
+                    <option value="'Neucha', cursive">Neucha</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex:1;">
+                <label>Размер шрифта вопроса</label>
+                <input type="number" id="fontSize" value="38" onchange="debounceGenerate()">
+            </div>
+        </div>
+        <div class="flex-row">
+            <div class="color-group">
+                <label style="margin:0;">Цвет текста</label>
+                <input type="color" id="fontColor" value="#ffffff">
+            </div>
+            <div class="color-group">
+                <label style="margin:0;">Свечение (Неон)</label>
+                <input type="color" id="neonColor" value="#00ffff">
+            </div>
+            <div class="color-group">
+                <label style="margin:0;">Кнопки меню</label>
+                <input type="color" id="menuBtnColor" value="#ffab00">
+            </div>
+        </div>
+
+        <h3>Картинки</h3>
+        <div class="form-group"><label>Фон игры (Пруд)</label><input type="url" id="imgBg" value="https://i.postimg.cc/jdxfYGwB/27d28f67e42452699d08a83808d07712-b7cedae0-31c4-46fa-ac39-8d87ee501724.jpg"></div>
+        <div class="flex-row">
+            <div class="form-group" style="flex:1;"><label>Персонаж</label><input type="url" id="imgChar" value="https://i.postimg.cc/HksbbjQ5/Untitled-design.png"></div>
+            <div class="form-group" style="flex:1;"><label>Иконка Жизней</label><input type="url" id="imgHeart" value="https://i.postimg.cc/bry1Lv7c/ko-FEJna.png"></div>
+        </div>
+        <div class="flex-row">
+            <div class="form-group" style="flex:1;"><label>Секция моста (Доска)</label><input type="url" id="imgPlank" value="https://i.postimg.cc/8556rYMD/ko-FEJna2.png"></div>
+            <div class="form-group" style="flex:1;"><label>Секрет (Кристалл)</label><input type="url" id="imgCrystal" value="https://i.postimg.cc/y86P1Lxt/pngwing-com-(75).png"></div>
+        </div>
+        <div class="form-group"><label>Рамка вопроса</label><input type="url" id="imgQFrame" value="https://i.postimg.cc/L6v2GWjd/Besplatnye-materialy-dla-detej.png"></div>
+        
+        <h3>Тексты (Меню)</h3>
+        <div class="flex-row">
+            <div class="form-group" style="flex:1;"><label>Заголовок (Старт)</label><input type="text" id="startTitle" value="BRIDGE BUILDER"></div>
+            <div class="form-group" style="flex:1;"><label>Кнопка Старт</label><input type="text" id="startBtn" value="START GAME"></div>
+        </div>
+        <div class="flex-row">
+            <div class="form-group" style="flex:1;"><label>Сообщение Победы</label><input type="text" id="winText" value="You crossed the pond!"></div>
+            <div class="form-group" style="flex:1;"><label>Сообщение Поражения</label><input type="text" id="loseText" value="Game over!"></div>
+        </div>
+        <div class="form-group"><label>Кнопка Рестарт</label><input type="text" id="restartBtn" value="TRY AGAIN"></div>
+
+        <h3>Задания (Назначаются по очереди)</h3>
+        <div class="form-group">
+            <label>Тип игры</label>
+            <select id="gameMode" onchange="toggleTaskInputs(); debounceGenerate()">
+                <option value="quiz">Quiz (Вопросы с вариантами)</option>
+                <option value="fill">Fill in the blank (Вписать слово)</option>
+                <option value="unscramble">Unscramble (Сборка предложения)</option>
+            </select>
+        </div>
+
+        <div id="input-quiz">
+            <div class="flex-row" style="align-items: flex-start;">
+                <div class="form-group" style="flex:1;"><label>ВОПРОСЫ</label><textarea id="qList">He ... playing now.
+They ... go to school.
+What ... your name?</textarea></div>
+                <div class="form-group" style="flex:1.5;"><label>ОТВЕТЫ (Прав | Неправ | Неправ)</label><textarea id="aList">is | are | am
+don't | doesn't | isn't
+is | are | am</textarea></div>
+            </div>
+        </div>
+        <div id="input-fill" style="display:none;">
+            <div class="flex-row" style="align-items: flex-start;">
+                <div class="form-group" style="flex:1;"><label>ПРЕДЛОЖЕНИЯ С ПРОПУСКОМ</label><textarea id="fillQList">He ___ playing now.
+They ___ go to school.
+What ___ your name?</textarea></div>
+                <div class="form-group" style="flex:1;"><label>ПРАВИЛЬНЫЙ ОТВЕТ</label><textarea id="fillAList">is
+don't
+is</textarea></div>
+            </div>
+        </div>
+        <div id="input-unscramble" style="display:none;">
+            <div class="form-group"><label>Предложения для сборки</label><textarea id="unscrambleList">I am a good student
+She likes reading books
+We went to the park</textarea></div>
+        </div>
+        
+        <button class="gen-btn" id="copyBtn" onclick="copyCode()" style="width: 100%; margin-top:20px;">СГЕНЕРИРОВАТЬ И СКОПИРОВАТЬ</button>
+        <textarea id="generated-code" readonly placeholder="Здесь появится готовый код..."></textarea>
+    </div>
+
+    <div class="preview-panel">
+        <h2>Предпросмотр</h2>
+        <iframe id="previewFrame" src="" frameborder="0" allow="autoplay"></iframe>
+        <p class="copyright">©2026 Alina Pogudina @ELT_workshop</p>
+    </div>
+
+    <script>
+        function toggleTaskInputs() {
+            let mode = document.getElementById('gameMode').value;
+            document.getElementById('input-quiz').style.display = mode === 'quiz' ? 'block' : 'none';
+            document.getElementById('input-fill').style.display = mode === 'fill' ? 'block' : 'none';
+            document.getElementById('input-unscramble').style.display = mode === 'unscramble' ? 'block' : 'none';
+        }
+
+        function getInputs() {
+            let mode = document.getElementById('gameMode').value;
+            let tasks = [];
+
+            if(mode === 'quiz') {
+                let qLines = document.getElementById('qList').value.split('\n').map(s=>s.trim()).filter(s=>s);
+                let aLines = document.getElementById('aList').value.split('\n').map(s=>s.trim()).filter(s=>s);
+                let count = Math.min(qLines.length, aLines.length);
+                for(let i=0; i<count; i++) {
+                    let parts = aLines[i].split('|').map(s=>s.trim()).filter(s=>s);
+                    if(parts.length > 0) tasks.push({ q: qLines[i], c: parts[0], w: parts.slice(1) });
+                }
+            } else if (mode === 'fill') {
+                let qLines = document.getElementById('fillQList').value.split('\n').map(s=>s.trim()).filter(s=>s);
+                let aLines = document.getElementById('fillAList').value.split('\n').map(s=>s.trim()).filter(s=>s);
+                let count = Math.min(qLines.length, aLines.length);
+                for(let i=0; i<count; i++) tasks.push({ q: qLines[i], c: aLines[i] });
+            } else if (mode === 'unscramble') {
+                let lines = document.getElementById('unscrambleList').value.split('\n').map(s=>s.trim()).filter(s=>s);
+                lines.forEach(line => tasks.push({ q: line }));
+            }
+
+            if(tasks.length === 0) tasks = [{q: "No tasks configured!", c: "Ok", w: []}];
+            
+            return {
+                lang: document.getElementById('uiLang').value,
+                maxMistakes: parseInt(document.getElementById('maxMistakes').value) || 3,
+                timerSec: parseInt(document.getElementById('timerSec').value) || 0,
+                useDayNight: document.getElementById('useDayNight').checked,
+                fontFamily: document.getElementById('fontFamily').value,
+                fontSize: document.getElementById('fontSize').value,
+                fontColor: document.getElementById('fontColor').value,
+                neonColor: document.getElementById('neonColor').value,
+                menuBtnColor: document.getElementById('menuBtnColor').value,
+                imgBg: document.getElementById('imgBg').value,
+                imgChar: document.getElementById('imgChar').value,
+                imgHeart: document.getElementById('imgHeart').value,
+                imgPlank: document.getElementById('imgPlank').value,
+                imgCrystal: document.getElementById('imgCrystal').value,
+                imgQFrame: document.getElementById('imgQFrame').value,
+                startTitle: document.getElementById('startTitle').value,
+                startBtn: document.getElementById('startBtn').value,
+                winText: document.getElementById('winText').value,
+                loseText: document.getElementById('loseText').value,
+                restartBtn: document.getElementById('restartBtn').value,
+                mode: mode,
+                tasks: tasks
+            };
+        }
+
+        function generateCode() {
+            const conf = getInputs();
+
+            const safeHtmlCode = `<!DOCTYPE html>
+<html lang="${conf.lang.toLowerCase()}">
+<head>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bad+Script&family=Caveat:wght@700&family=Comfortaa:wght@700&family=Kurale&family=Montserrat:wght@700;800&family=Neucha&family=Oswald:wght@700&family=Pacifico&family=Playfair+Display:wght@700&family=Roboto:wght@700&family=Russo+One&display=swap');
+    
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Montserrat', sans-serif;}
+    * { box-sizing: border-box !important; }
+    
+    #elt-app { position: absolute; inset: 0; background: url('${conf.imgBg}') center/cover no-repeat; user-select: none; overflow: hidden; }
+    
+    /* Overlay для смены дня и ночи */
+    #bg-overlay { position: absolute; inset: 0; background-color: rgba(0,0,0,0); transition: background-color 2s ease; z-index: 1; pointer-events: none;}
+
+    /* UI СВЕРХУ */
+    #top-bar { position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-start; z-index: 50; pointer-events: none;}
+    #hearts-container { display: flex; gap: 8px; flex-wrap: wrap; max-width: 40%; }
+    .elt-heart { width: 45px; height: 45px; background: url('${conf.imgHeart}') center/contain no-repeat; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6)); transition: 0.3s; }
+    .elt-heart.lost { opacity: 0.2; filter: grayscale(1) drop-shadow(0 0 0); transform: scale(0.8); }
+    
+    #ui-right { display: flex; gap: 15px; align-items: center; }
+    
+    #score-display { display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.7); color: #fff; padding: 8px 20px; border-radius: 20px; font-size: 26px; font-weight: 800; border: 2px solid ${conf.menuBtnColor}; box-shadow: 0 0 15px ${conf.menuBtnColor}; }
+    #score-display img { width: 35px; height: 35px; object-fit: contain; filter: drop-shadow(0 0 5px #fff);}
+
+    #timer-display { display: none; background: rgba(100, 100, 100, 0.85); color: #fff; padding: 10px 25px; border-radius: 20px; font-size: 24px; font-weight: 800; border: 2px solid ${conf.neonColor}; box-shadow: 0 0 15px ${conf.neonColor}; }
+
+    /* ИГРОВОЕ ПОЛЕ: МОСТ И ПЕРСОНАЖ */
+    #bridge-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none;}
+    
+    .elt-plank { position: absolute; width: 22vw; max-width: 270px; height: 90px; background: url('${conf.imgPlank}') center/contain no-repeat; opacity: 0; transform: translateX(-50%) translateY(-30px); transition: opacity 0.4s, transform 0.4s; z-index: 5; filter: drop-shadow(0 15px 20px rgba(0,0,0,0.8)); pointer-events: none; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 20px;}
+    
+    .elt-plank.next-target { opacity: 0.95; transform: translateX(-50%) translateY(0); cursor: pointer; pointer-events: auto; animation: pulsePlank 1.5s infinite; filter: drop-shadow(0 0 20px ${conf.neonColor}); z-index: 6;}
+    .elt-plank.next-target:hover { filter: drop-shadow(0 0 35px ${conf.neonColor}) brightness(1.2); }
+    
+    .elt-plank.built { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: none; transition: filter 0.5s ease; }
+
+    /* ЗОЛОТОЕ СВЕЧЕНИЕ ДЛЯ ФИНАЛА */
+    .elt-plank.golden-glow { filter: drop-shadow(0 0 35px #ffd700) brightness(1.4) sepia(0.6) hue-rotate(-15deg) saturate(2) !important; z-index: 8; }
+
+    @keyframes pulsePlank { 0% { transform: translateX(-50%) translateY(0) scale(1); } 50% { transform: translateX(-50%) translateY(-5px) scale(1.03); } 100% { transform: translateX(-50%) translateY(0) scale(1); } }
+
+    /* КРИСТАЛЛЫ */
+    .elt-crystal { width: 40px; height: 40px; background-size: contain; background-position: center; background-repeat: no-repeat; filter: drop-shadow(0 0 10px #fff); animation: floatCrystal 2s ease-in-out infinite; z-index: 7;}
+    @keyframes floatCrystal { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    
+    .elt-crystal.collected { animation: collectCrystal 0.8s forwards; }
+    .elt-crystal.broken { animation: breakCrystal 0.5s forwards; }
+    @keyframes collectCrystal { 0% { transform: scale(1) translateY(0); opacity: 1; filter: drop-shadow(0 0 20px #fff); } 100% { transform: scale(2) translateY(-100px); opacity: 0; filter: drop-shadow(0 0 40px #fff); } }
+    @keyframes breakCrystal { 0% { transform: scale(1); opacity: 1; filter: grayscale(0); } 100% { transform: scale(0.5) translateY(20px); opacity: 0; filter: grayscale(1); } }
+
+    /* ПЕРСОНАЖ И ПРЫЖОК */
+    #elt-character { position: absolute; width: 12vw; max-width: 150px; height: 18vw; max-height: 200px; background: url('${conf.imgChar}') bottom center/contain no-repeat; transform: translateX(-50%); z-index: 10; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6)); pointer-events: none;}
+    
+    @keyframes jumpArc {
+        0% { left: var(--startX); bottom: var(--startY); transform: translateX(-50%) scale(1); }
+        50% { left: var(--midX); bottom: var(--midY); transform: translateX(-50%) scale(1.15); filter: drop-shadow(0 20px 25px rgba(0,0,0,0.4));}
+        100% { left: var(--endX); bottom: var(--endY); transform: translateX(-50%) scale(1); }
+    }
+    .jumping { animation: jumpArc 0.6s ease-in-out forwards; }
+    
+    /* Анимация Прыжка Радости (на берегу) */
+    @keyframes joyJump { 
+        0%, 100% { transform: translateX(-50%) translateY(0) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));} 
+        50% { transform: translateX(-50%) translateY(-40px) scale(1.05); filter: drop-shadow(0 25px 25px rgba(0,0,0,0.4)); } 
+    }
+    .joy-jumping { animation: joyJump 0.4s ease-in-out 2; }
+
+    #elt-character.falling { transition: bottom 1s cubic-bezier(0.55, 0.085, 0.68, 0.53), transform 1s ease-in, opacity 1s 0.2s; bottom: -20% !important; transform: translateX(-50%) rotate(180deg); opacity: 0; }
+    
+    .splash-drop { position: absolute; width: 6px; height: 12px; background: #4fc3f7; border-radius: 50%; pointer-events: none; z-index: 20; box-shadow: 0 0 10px #4fc3f7; animation: splashAnim 0.8s ease-out forwards; }
+    @keyframes splashAnim { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0.5); opacity: 0; } }
+
+    /* ПАНЕЛЬ ЗАДАНИЙ */
+    #task-container { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.4s; z-index: 40; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);}
+    #task-container.show { opacity: 1; pointer-events: auto; }
+    
+    .question-wrapper { position: relative; width: 95%; max-width: 1200px; height: 85%; max-height: 800px; background: url('${conf.imgQFrame}') center/contain no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 15%; gap: 20px; filter: drop-shadow(0 0 25px ${conf.neonColor});}
+    
+    .elt-question { font-family: ${conf.fontFamily} !important; font-size: ${conf.fontSize}px !important; color: ${conf.fontColor} !important; text-shadow: 2px 2px 5px rgba(0,0,0,0.9); line-height: 1.4 !important; text-align: center !important; margin: 0; padding: 0;}
+
+    /* ОТВЕТЫ */
+    .elt-ans-grid { display: flex; flex-wrap: wrap; gap: 15px !important; justify-content: center; width: 100%; margin-top: 15px;}
+    
+    .elt-btn-ans, .elt-btn-main { appearance: none !important; -webkit-appearance: none !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 1px !important; text-align: center !important; text-decoration: none !important; box-sizing: border-box !important;}
+    
+    .elt-btn-ans { background-color: #1a1a1a !important; color: ${conf.fontColor} !important; border: 3px solid ${conf.neonColor} !important; padding: 15px 35px !important; border-radius: 12px !important; font-family: ${conf.fontFamily} !important; font-size: calc(${conf.fontSize}px * 0.7) !important; cursor: pointer !important; transition: all 0.2s !important; box-shadow: 0 5px 15px rgba(0,0,0,0.9), 0 0 15px ${conf.neonColor} !important;}
+    .elt-btn-ans:hover { background-color: ${conf.neonColor} !important; color: #000 !important; transform: scale(1.05) !important; border-color: #fff !important;}
+    
+    .elt-btn-main { background-color: ${conf.menuBtnColor} !important; color: #000 !important; font-family: 'Montserrat', sans-serif !important; font-weight: 800 !important; padding: 15px 40px !important; font-size: 22px !important; border: 3px solid #fff !important; border-radius: 12px !important; cursor: pointer !important; transition: all 0.2s !important; box-shadow: 0 0 20px ${conf.menuBtnColor}, 0 5px 15px rgba(0,0,0,0.8) !important;}
+    .elt-btn-main:hover { background-color: #fff !important; color: ${conf.menuBtnColor} !important; transform: scale(1.05) !important; border-color: ${conf.menuBtnColor} !important;}
+
+    /* FILL & UNSCRAMBLE */
+    .elt-input-text { width: 85% !important; max-width: 400px !important; padding: 15px 20px !important; font-family: 'Montserrat', sans-serif !important; font-size: 24px !important; font-weight: 700 !important; color: #fff !important; background: rgba(0,0,0,0.85) !important; border: 3px solid ${conf.neonColor} !important; border-radius: 12px !important; text-align: center !important; box-shadow: inset 0 0 15px rgba(0,0,0,0.9), 0 0 15px ${conf.neonColor} !important; outline: none !important; transition: 0.3s !important;}
+    .elt-input-text:focus { background: #000 !important; border-color: #fff !important; }
+
+    .elt-word-bank, .elt-word-target { width: 85% !important; max-width: 800px !important; display: flex !important; flex-wrap: wrap !important; gap: 10px !important; align-items: center !important; justify-content: center !important; min-height: 80px !important; padding: 20px !important; border: 3px dashed rgba(255,255,255,0.5) !important; border-radius: 12px !important; box-sizing: border-box !important; background: rgba(0,0,0,0.6);}
+    .elt-word-target { border-color: ${conf.neonColor} !important; background: rgba(0,0,0,0.85) !important; box-shadow: 0 0 20px rgba(0,0,0,0.7);}
+    .elt-word { background: #1a1a1a !important; color: ${conf.fontColor} !important; padding: 12px 25px !important; border-radius: 8px !important; font-family: ${conf.fontFamily} !important; font-size: calc(${conf.fontSize}px * 0.7) !important; font-weight: 700 !important; cursor: pointer !important; transition: 0.2s !important; user-select: none !important; border: 2px solid ${conf.neonColor} !important; box-shadow: 0 0 10px ${conf.neonColor} !important; display: inline-block !important;}
+    .elt-word:hover { transform: translateY(-3px) !important; background: ${conf.neonColor} !important; color: #000 !important; }
+
+    /* ОШИБКА ТРЯСКА */
+    @keyframes errorShake { 0%, 100% { transform: scale(1); } 20% { transform: translateX(-15px) scale(1); } 40% { transform: translateX(15px) scale(1); } 60% { transform: translateX(-15px) scale(1); } 80% { transform: translateX(15px) scale(1); } }
+    #task-container.error-state .question-wrapper { animation: errorShake 0.5s ease-in-out !important; filter: drop-shadow(0 0 45px #ff4757); }
+
+    /* ЭКРАНЫ */
+    .elt-screen { position: absolute !important; inset: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; padding: 20px !important; box-sizing: border-box !important; z-index: 1000 !important; transition: opacity 0.5s !important;}
+    .elt-hidden { display: none !important; opacity: 0 !important; pointer-events: none !important;}
+
+    /* Фон экранов */
+    #screen-start, #screen-over { background: rgba(0,0,0,0.85) !important; backdrop-filter: blur(5px); }
+    #screen-win { background: rgba(0,0,0,0.3) !important; backdrop-filter: blur(10px) !important; }
+
+    /* Заголовки экранов */
+    .elt-title-huge { color: #fff !important; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: clamp(35px, 6vw, 65px); text-align: center; text-transform: uppercase; margin-bottom: 20px !important; text-shadow: 0 0 25px ${conf.menuBtnColor}, 0 0 50px ${conf.menuBtnColor};}
+    #screen-win .elt-title-huge { font-size: clamp(28px, 4vw, 50px) !important; margin-bottom: 10px !important; text-shadow: 0 0 25px #2ecc71, 0 0 50px #2ecc71; color: #2ecc71 !important;}
+    #screen-over .elt-title-huge { text-shadow: 0 0 25px #e74c3c, 0 0 50px #e74c3c; color: #e74c3c !important;}
+    
+    .elt-score-final { font-family: 'Montserrat', sans-serif; font-size: 34px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 15px; margin-bottom: 10px; text-shadow: 0 0 15px rgba(255,255,255,0.5);}
+    .elt-score-final img { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 0 10px #fff); }
+
+    /* Кнопки экранов (УМЕНЬШЕНЫ) */
+    .elt-btn-huge { appearance: none !important; background-color: ${conf.menuBtnColor} !important; color: #000 !important; font-family: 'Montserrat', sans-serif !important; font-weight: 900 !important; font-size: clamp(18px, 3vw, 26px) !important; padding: 15px 45px !important; border: 4px solid #fff !important; border-radius: 40px !important; cursor: pointer !important; transition: all 0.2s !important; box-shadow: 0 10px 20px rgba(0,0,0,0.8), 0 0 20px ${conf.menuBtnColor} !important; text-transform: uppercase !important;}
+    .elt-btn-huge:hover { transform: scale(1.1) !important; background-color: #fff !important; border-color: ${conf.menuBtnColor} !important;}
+    
+    #btn-win-restart {
+        margin-top: 30px !important; 
+        background: #2ecc71 !important; border-color: #fff !important; box-shadow: 0 0 30px #2ecc71 !important;
+    }
+
+    .elt-gold-spark { position: absolute; width: 8px; height: 8px; background: #fff; border-radius: 50%; box-shadow: 0 0 15px #fff, 0 0 25px #ffd700, 0 0 40px #ff8c00; animation: sparkFade 1s linear forwards; pointer-events: none; z-index: 1;}
+    @keyframes sparkFade { 0% { transform: scale(0) translateY(0); opacity: 1; } 50% { transform: scale(1.5) translateY(-40px); opacity: 1; } 100% { transform: scale(0) translateY(-80px); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<div id="elt-app">
+    <div id="bg-overlay"></div>
+    
+    <div id="top-bar">
+        <div id="hearts-container"></div>
+        <div id="ui-right">
+            <div id="score-display">
+                <img src="${conf.imgCrystal}" alt="crystal">
+                <span id="score-text">0/3</span>
+            </div>
+            <div id="timer-display">00:00</div>
+        </div>
+    </div>
+
+    <div id="bridge-container"></div>
+    <div id="elt-character"></div>
+
+    <div id="task-container">
+        <div class="question-wrapper">
+            <div class="elt-question" id="lbl-question">Question text</div>
+            <div id="box-answers" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;"></div>
+        </div>
+    </div>
+
+    <div id="screen-start" class="elt-screen">
+        <div class="elt-title-huge">${conf.startTitle}</div>
+        <button class="elt-btn-huge" id="btn-start">${conf.startBtn}</button>
+    </div>
+
+    <div id="screen-over" class="elt-screen elt-hidden">
+        <div class="elt-title-huge">${conf.loseText}</div>
+        <button class="elt-btn-huge" id="btn-try" style="background: #e74c3c !important; border-color: #fff !important; box-shadow: 0 0 20px #e74c3c !important;">${conf.restartBtn}</button>
+    </div>
+
+    <div id="screen-win" class="elt-screen elt-hidden">
+        <div class="elt-title-huge">${conf.winText}</div>
+        <div class="elt-score-final">
+            <img src="${conf.imgCrystal}" alt="crystal">
+            <span id="win-crystal-count">0/3</span>
+        </div>
+        <button class="elt-btn-huge" id="btn-win-restart">${conf.restartBtn}</button>
+    </div>
+
+<script>
+(function(){
+    const dict = {
+        EN: { check: "CHECK", unscramble: "Put the words in order:" },
+        RU: { check: "ПРОВЕРИТЬ", unscramble: "Соберите предложение:" },
+        ES: { check: "COMPROBAR", unscramble: "Ordena las palabras:" },
+        FR: { check: "VÉRIFIER", unscramble: "Mettez les mots dans l'ordre:" },
+        DE: { check: "PRÜFEN", unscramble: "Wörter ordnen:" },
+        IT: { check: "CONTROLLA", unscramble: "Metti le parole in ordine:" },
+        PT: { check: "VERIFICAR", unscramble: "Ordene as palavras:" },
+        TR: { check: "KONTROL ET", unscramble: "Kelimeleri sırala:" }
+    };
+    const lang = dict['${conf.lang}'] || dict['EN'];
+
+    const MODE = '${conf.mode}';
+    const TASKS = ${JSON.stringify(conf.tasks)};
+    const MAX_MISTAKES = ${conf.maxMistakes};
+    const TIMER_SEC = ${conf.timerSec};
+    const TOTAL_STEPS = 10; 
+    const USE_DAY_NIGHT = ${conf.useDayNight};
+
+    const game = {
+        currentStep: 0,
+        mistakes: 0,
+        crystalsFound: 0,
+        timerInt: null,
+        timeLeft: 0,
+        plankData: [],
+        charPos: { x: 5, y: 35 }, 
+        isFirstTry: true, 
+        
+        charEl: document.getElementById('elt-character'),
+        taskBox: document.getElementById('task-container'),
+        ansBox: document.getElementById('box-answers'),
+        heartsBox: document.getElementById('hearts-container'),
+        bridgeBox: document.getElementById('bridge-container'),
+        timerDisplay: document.getElementById('timer-display'),
+        scoreText: document.getElementById('score-text'),
+        bgOverlay: document.getElementById('bg-overlay'),
+
+        init: function() {
+            document.getElementById('btn-start').onclick = () => this.startGame();
+            document.getElementById('btn-win-restart').onclick = () => this.startGame();
+            document.getElementById('btn-try').onclick = () => this.startGame();
+        },
+
+        startGame: function() {
+            document.querySelectorAll('.elt-screen').forEach(el => el.classList.add('elt-hidden'));
+            
+            this.currentStep = 0;
+            this.mistakes = 0;
+            this.crystalsFound = 0;
+            this.scoreText.innerText = '0/3';
+            this.bgOverlay.style.backgroundColor = 'rgba(0,0,0,0)'; 
+            
+            this.charEl.classList.remove('falling', 'jumping', 'joy-jumping');
+            
+            this.charPos = { x: 5, y: 35 };
+            this.charEl.style.left = this.charPos.x + '%';
+            this.charEl.style.bottom = this.charPos.y + '%';
+            
+            this.buildHearts();
+            this.prepBridge();
+            
+            this.timerDisplay.style.display = (TIMER_SEC > 0) ? 'block' : 'none';
+            
+            setTimeout(() => this.revealNextPlank(), 500);
+        },
+
+        buildHearts: function() {
+            this.heartsBox.innerHTML = '';
+            for(let i=0; i<MAX_MISTAKES; i++) {
+                let h = document.createElement('div');
+                h.className = 'elt-heart';
+                this.heartsBox.appendChild(h);
+            }
+        },
+
+        prepBridge: function() {
+            this.bridgeBox.innerHTML = '';
+            this.plankData = [];
+            
+            const startX = 10; 
+            const endX = 85; 
+            const archBaseY = 32; 
+            const archHeight = 10; 
+            
+            let crystalSteps = [];
+            while(crystalSteps.length < 3) {
+                let r = Math.floor(Math.random() * 9) + 1;
+                if(!crystalSteps.includes(r)) crystalSteps.push(r);
+            }
+
+            for(let i=0; i<TOTAL_STEPS; i++) {
+                let progress = i / (TOTAL_STEPS - 1);
+                
+                let yOffset = Math.sin(progress * Math.PI) * archHeight;
+                let jX = (Math.random() - 0.5) * 3; 
+                let jY = (Math.random() - 0.5) * 3; 
+                
+                let pX = startX + (endX - startX) * progress + jX;
+                let pY = archBaseY + yOffset + jY;
+
+                let p = document.createElement('div');
+                p.className = 'elt-plank';
+                p.style.left = pX + '%';
+                p.style.bottom = pY + '%';
+                
+                let hasCrystal = false;
+                if(crystalSteps.includes(i)) {
+                    let cr = document.createElement('div');
+                    cr.className = 'elt-crystal';
+                    cr.style.backgroundImage = "url('${conf.imgCrystal}')";
+                    p.appendChild(cr);
+                    hasCrystal = true;
+                }
+                
+                p.onclick = () => {
+                    if(this.currentStep === i && p.classList.contains('next-target')) {
+                        this.showTask();
+                    }
+                };
+                
+                this.bridgeBox.appendChild(p);
+                this.plankData.push({ el: p, x: pX, y: pY, hasCr: hasCrystal });
+            }
+        },
+
+        updateDayNight: function() {
+            if(!USE_DAY_NIGHT) return; 
+
+            let cycle = Math.floor(this.currentStep / 3);
+            if(cycle % 2 === 1) {
+                this.bgOverlay.style.backgroundColor = 'rgba(0, 15, 45, 0.65)';
+            } else {
+                this.bgOverlay.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+            }
+        },
+
+        revealNextPlank: function() {
+            if(this.currentStep < TOTAL_STEPS) {
+                let plank = this.plankData[this.currentStep].el;
+                plank.classList.add('next-target');
+            } else {
+                this.triggerFinale();
+            }
+        },
+
+        startTimer: function() {
+            clearInterval(this.timerInt);
+            if(TIMER_SEC > 0) {
+                this.timeLeft = TIMER_SEC;
+                this.updateTimerUI();
+                this.timerInt = setInterval(() => {
+                    this.timeLeft--;
+                    this.updateTimerUI();
+                    if(this.timeLeft <= 0) {
+                        clearInterval(this.timerInt);
+                        this.failGame(); // ТАЙМЕР ЗАКОНЧИЛСЯ = ИГРА ПРОИГРАНА
+                    }
+                }, 1000);
+            }
+        },
+
+        updateTimerUI: function() {
+            let m = Math.floor(this.timeLeft / 60).toString().padStart(2, '0');
+            let s = (this.timeLeft % 60).toString().padStart(2, '0');
+            this.timerDisplay.innerText = m + ':' + s;
+            if(this.timeLeft <= 5) this.timerDisplay.style.color = '#ff4757';
+            else this.timerDisplay.style.color = '#fff';
+        },
+
+        showTask: function() {
+            this.isFirstTry = true; 
+            this.plankData[this.currentStep].el.classList.remove('next-target');
+            this.plankData[this.currentStep].el.classList.add('built');
+
+            this.taskBox.classList.remove('error-state');
+            this.taskBox.classList.add('show');
+            this.ansBox.innerHTML = '';
+            
+            this.startTimer();
+            
+            let task = TASKS[this.currentStep % TASKS.length];
+            let qLbl = document.getElementById('lbl-question');
+
+            if(MODE === 'quiz') {
+                qLbl.innerText = task.q;
+                let grid = document.createElement('div'); grid.className = 'elt-ans-grid';
+                let opts = [{t: task.c, corr: true}];
+                if (task.w && task.w.length > 0) task.w.forEach(w => opts.push({t: w, corr: false}));
+                opts.sort(() => Math.random() - 0.5);
+                opts.forEach(opt => {
+                    let btn = document.createElement('button'); btn.className = 'elt-btn-ans'; btn.innerText = opt.t;
+                    btn.onclick = () => { if(opt.corr) this.taskSuccess(); else this.taskFail(); };
+                    grid.appendChild(btn);
+                });
+                this.ansBox.appendChild(grid);
+            }
+            else if(MODE === 'fill') {
+                qLbl.innerText = task.q;
+                let inp = document.createElement('input');
+                inp.type = 'text'; inp.className = 'elt-input-text'; inp.autocomplete = 'off'; inp.spellcheck = false;
+                let btn = document.createElement('button'); btn.className = 'elt-btn-main'; btn.innerText = lang.check;
+                
+                const checkAns = () => {
+                    if(inp.value.trim().toLowerCase() === task.c.trim().toLowerCase()) this.taskSuccess();
+                    else { this.taskFail(); setTimeout(()=>inp.focus(), 500); }
+                };
+                btn.onclick = checkAns;
+                inp.onkeydown = (e) => { if(e.key === 'Enter') checkAns(); };
+                
+                this.ansBox.appendChild(inp); this.ansBox.appendChild(btn);
+                setTimeout(() => inp.focus(), 300);
+            }
+            else if(MODE === 'unscramble') {
+                qLbl.innerText = lang.unscramble;
+                let words = task.q.split(' ').sort(() => Math.random() - 0.5);
+                let bank = document.createElement('div'); bank.className = 'elt-word-bank';
+                let target = document.createElement('div'); target.className = 'elt-word-target';
+                let btn = document.createElement('button'); btn.className = 'elt-btn-main'; btn.innerText = lang.check; btn.style.display = "none";
+
+                const upd = () => { btn.style.display = (bank.children.length === 0) ? "inline-flex" : "none"; };
+
+                words.forEach(w => {
+                    let wEl = document.createElement('div'); wEl.className = 'elt-word'; wEl.innerText = w;
+                    wEl.onclick = () => { if(wEl.parentElement === bank) target.appendChild(wEl); else bank.appendChild(wEl); upd(); };
+                    bank.appendChild(wEl);
+                });
+
+                btn.onclick = () => {
+                    let ans = Array.from(target.children).map(el => el.innerText).join(' ');
+                    if(ans === task.q) this.taskSuccess();
+                    else { this.taskFail(); setTimeout(() => { while(target.firstChild) bank.appendChild(target.firstChild); upd(); }, 400); }
+                };
+                this.ansBox.appendChild(target); this.ansBox.appendChild(bank); this.ansBox.appendChild(btn);
+            }
+        },
+
+        taskSuccess: function() {
+            clearInterval(this.timerInt);
+            this.taskBox.classList.remove('show');
+            
+            let targetPlank = this.plankData[this.currentStep];
+            
+            if(targetPlank.hasCr) {
+                let crEl = targetPlank.el.querySelector('.elt-crystal');
+                if(this.isFirstTry) {
+                    crEl.classList.add('collected');
+                    this.crystalsFound++;
+                    setTimeout(() => { this.scoreText.innerText = this.crystalsFound + '/3'; }, 400);
+                } else {
+                    crEl.classList.add('broken');
+                }
+            }
+
+            this.charEl.style.setProperty('--startX', this.charPos.x + '%');
+            this.charEl.style.setProperty('--startY', this.charPos.y + '%');
+            
+            let midX = (this.charPos.x + targetPlank.x) / 2;
+            let midY = Math.max(this.charPos.y, targetPlank.y) + 15; 
+            
+            this.charEl.style.setProperty('--midX', midX + '%');
+            this.charEl.style.setProperty('--midY', midY + '%');
+            
+            this.charEl.style.setProperty('--endX', targetPlank.x + '%');
+            this.charEl.style.setProperty('--endY', (targetPlank.y + 2) + '%'); 
+            
+            this.charEl.classList.remove('jumping');
+            void this.charEl.offsetWidth; 
+            this.charEl.classList.add('jumping');
+            
+            this.charPos.x = targetPlank.x;
+            this.charPos.y = targetPlank.y + 2;
+
+            this.currentStep++;
+            this.updateDayNight();
+            
+            setTimeout(() => {
+                this.charEl.style.left = this.charPos.x + '%';
+                this.charEl.style.bottom = this.charPos.y + '%';
+                this.charEl.classList.remove('jumping');
+                
+                this.revealNextPlank();
+            }, 600);
+        },
+
+        taskFail: function() {
+            clearInterval(this.timerInt);
+            this.isFirstTry = false; 
+            this.mistakes++;
+            let hearts = this.heartsBox.children;
+            if(hearts.length >= this.mistakes) {
+                hearts[hearts.length - this.mistakes].classList.add('lost');
+            }
+            
+            if(this.mistakes >= MAX_MISTAKES) {
+                this.failGame();
+            } else {
+                this.taskBox.classList.remove('error-state');
+                void this.taskBox.offsetWidth; 
+                this.taskBox.classList.add('error-state');
+                
+                setTimeout(() => {
+                    this.taskBox.classList.remove('error-state');
+                    this.startTimer();
+                }, 500);
+            }
+        },
+        
+        // ФИНАЛЬНАЯ СЦЕНА
+        triggerFinale: function() {
+            // 1. Прыжок на берег
+            this.charEl.style.setProperty('--startX', this.charPos.x + '%');
+            this.charEl.style.setProperty('--startY', this.charPos.y + '%');
+            this.charEl.style.setProperty('--midX', (this.charPos.x + 5) + '%');
+            this.charEl.style.setProperty('--midY', (this.charPos.y + 15) + '%');
+            
+            let shoreX = 94; // Берег (остается на экране)
+            let shoreY = 35; // Высота берега
+            
+            this.charEl.style.setProperty('--endX', shoreX + '%'); 
+            this.charEl.style.setProperty('--endY', shoreY + '%'); 
+
+            this.charEl.classList.remove('jumping');
+            void this.charEl.offsetWidth;
+            this.charEl.classList.add('jumping');
+
+            // Включаем свет
+            this.bgOverlay.style.backgroundColor = 'rgba(0,0,0,0)'; 
+
+            // Волна золотого света
+            this.plankData.forEach((p, idx) => {
+                setTimeout(() => {
+                    p.el.classList.add('golden-glow');
+                }, idx * 150); 
+            });
+
+            // 2. После приземления запускаем прыжки радости
+            setTimeout(() => {
+                this.charEl.style.left = shoreX + '%';
+                this.charEl.style.bottom = shoreY + '%';
+                this.charEl.classList.remove('jumping');
+                
+                this.charEl.classList.add('joy-jumping'); // 2 прыжка по 0.4 сек
+                
+                // 3. После прыжков показываем меню победы
+                setTimeout(() => {
+                    this.charEl.classList.remove('joy-jumping');
+                    this.winGame();
+                }, 1000); 
+                
+            }, 600); // 0.6 сек на первый прыжок
+        },
+
+        createSplash: function() {
+            let rect = this.charEl.getBoundingClientRect();
+            let cx = rect.left + rect.width / 2;
+            let cy = rect.bottom - 40; 
+            
+            for(let i=0; i<40; i++) {
+                let drop = document.createElement('div');
+                drop.className = 'splash-drop';
+                let angle = (Math.random() * 360) * Math.PI / 180;
+                let dist = 60 + Math.random() * 200;
+                drop.style.setProperty('--tx', (Math.cos(angle) * dist) + 'px');
+                drop.style.setProperty('--ty', (-Math.abs(Math.sin(angle)) * dist - 80) + 'px');
+                drop.style.left = cx + 'px';
+                drop.style.top = cy + 'px';
+                
+                let s = 5 + Math.random() * 10;
+                drop.style.width = s + 'px'; drop.style.height = (s*1.5) + 'px';
+                drop.style.background = Math.random() > 0.5 ? '#4fc3f7' : '#e1f5fe';
+                
+                document.body.appendChild(drop);
+                setTimeout(() => drop.remove(), 800);
+            }
+        },
+
+        failGame: function() {
+            clearInterval(this.timerInt);
+            this.taskBox.classList.remove('show');
+            this.charEl.classList.add('falling');
+            
+            setTimeout(() => {
+                this.createSplash();
+                setTimeout(() => {
+                    document.getElementById('screen-over').classList.remove('elt-hidden');
+                }, 1000);
+            }, 600);
+        },
+
+        winGame: function() {
+            clearInterval(this.timerInt);
+            
+            document.getElementById('win-crystal-count').innerText = this.crystalsFound + '/3';
+
+            document.getElementById('screen-win').classList.remove('elt-hidden');
+            let winScreen = document.getElementById('screen-win');
+            
+            let fw = setInterval(() => {
+                if(winScreen.classList.contains('elt-hidden')) { clearInterval(fw); return; }
+                let spark = document.createElement('div'); spark.className = 'elt-gold-spark';
+                spark.style.left = (10 + Math.random() * 80) + '%'; spark.style.top = (10 + Math.random() * 80) + '%';
+                winScreen.appendChild(spark);
+                setTimeout(() => spark.remove(), 1000);
+            }, 150);
+        }
+    };
+
+    window.game = game; 
+    game.init();
+})();
+<\/script>
+</div>
+</body>
+</html>`;
+            document.getElementById('generated-code').value = safeHtmlCode;
+            document.getElementById('previewFrame').srcdoc = safeHtmlCode;
+        }
+
+        function copyCode() {
+            generateCode(); 
+            const codeArea = document.getElementById('generated-code');
+            codeArea.select();
+            document.execCommand('copy');
+            const btn = document.getElementById('copyBtn');
+            btn.innerText = 'СКОПИРОВАНО!';
+            btn.style.background = '#ce93d8';
+            setTimeout(() => { 
+                btn.innerText = 'СГЕНЕРИРОВАТЬ И СКОПИРОВАТЬ'; 
+                btn.style.background = '#ce93d8';
+            }, 2000);
+        }
+
+        let previewTimeout;
+        function debounceGenerate() {
+            clearTimeout(previewTimeout);
+            previewTimeout = setTimeout(generateCode, 800);
+        }
+
+        document.querySelectorAll('input, select, textarea').forEach(el => {
+            el.addEventListener('input', debounceGenerate);
+            el.addEventListener('change', debounceGenerate);
+        });
+
+        toggleTaskInputs();
+        debounceGenerate();
+    </script>
+</body>
+</html>
