@@ -93,41 +93,57 @@
         </div>
         <div class="flex-row">
             <div class="color-group">
-                <label style="margin:0;">Цвет текста</label>
-                <input type="color" id="fontColor" value="#ffffff">
+                <label style="margin:0;">Текст</label>
+                <input type="color" id="fontColor" value="#ffffff" onchange="debounceGenerate()">
             </div>
             <div class="color-group">
-                <label style="margin:0;">Свечение (Неон)</label>
-                <input type="color" id="neonColor" value="#00ffff">
+                <label style="margin:0;">Неон</label>
+                <input type="color" id="neonColor" value="#00ffff" onchange="debounceGenerate()">
             </div>
             <div class="color-group">
-                <label style="margin:0;">Кнопки меню</label>
-                <input type="color" id="menuBtnColor" value="#ffab00">
+                <label style="margin:0;">Кнопки</label>
+                <input type="color" id="menuBtnColor" value="#ffab00" onchange="debounceGenerate()">
             </div>
         </div>
 
         <h3>Картинки</h3>
-        <div class="form-group"><label>Фон игры (Пруд)</label><input type="url" id="imgBg" value="https://i.postimg.cc/jdxfYGwB/27d28f67e42452699d08a83808d07712-b7cedae0-31c4-46fa-ac39-8d87ee501724.jpg"></div>
+        <div class="form-group"><label>Фон игры (Пруд)</label><input type="url" id="imgBg" value="https://i.postimg.cc/jdxfYGwB/27d28f67e42452699d08a83808d07712-b7cedae0-31c4-46fa-ac39-8d87ee501724.jpg" onchange="debounceGenerate()"></div>
         <div class="flex-row">
-            <div class="form-group" style="flex:1;"><label>Персонаж</label><input type="url" id="imgChar" value="https://i.postimg.cc/HksbbjQ5/Untitled-design.png"></div>
-            <div class="form-group" style="flex:1;"><label>Иконка Жизней</label><input type="url" id="imgHeart" value="https://i.postimg.cc/bry1Lv7c/ko-FEJna.png"></div>
+            <div class="form-group" style="flex:1;"><label>Персонаж</label><input type="url" id="imgChar" value="https://i.postimg.cc/HksbbjQ5/Untitled-design.png" onchange="debounceGenerate()"></div>
+            <div class="form-group" style="flex:1;"><label>Иконка Жизней</label><input type="url" id="imgHeart" value="https://i.postimg.cc/bry1Lv7c/ko-FEJna.png" onchange="debounceGenerate()"></div>
         </div>
         <div class="flex-row">
-            <div class="form-group" style="flex:1;"><label>Секция моста (Доска)</label><input type="url" id="imgPlank" value="https://i.postimg.cc/8556rYMD/ko-FEJna2.png"></div>
-            <div class="form-group" style="flex:1;"><label>Секрет (Кристалл)</label><input type="url" id="imgCrystal" value="https://i.postimg.cc/y86P1Lxt/pngwing-com-(75).png"></div>
+            <div class="form-group" style="flex:1;"><label>Секция моста (Доска)</label><input type="url" id="imgPlank" value="https://i.postimg.cc/8556rYMD/ko-FEJna2.png" onchange="debounceGenerate()"></div>
+            <div class="form-group" style="flex:1;"><label>Секрет (Кристалл)</label><input type="url" id="imgCrystal" value="https://i.postimg.cc/y86P1Lxt/pngwing-com-(75).png" onchange="debounceGenerate()"></div>
         </div>
-        <div class="form-group"><label>Рамка вопроса</label><input type="url" id="imgQFrame" value="https://i.postimg.cc/L6v2GWjd/Besplatnye-materialy-dla-detej.png"></div>
+        <div class="form-group"><label>Рамка вопроса</label><input type="url" id="imgQFrame" value="https://i.postimg.cc/L6v2GWjd/Besplatnye-materialy-dla-detej.png" onchange="debounceGenerate()"></div>
         
+        <h3>Размеры и Позиции</h3>
+        <div class="flex-row">
+            <div class="form-group" style="flex:1;">
+                <label>Размер персонажа</label>
+                <input type="range" id="charScale" min="0.5" max="2" step="0.1" value="1" oninput="debounceGenerate()">
+            </div>
+            <div class="form-group" style="flex:1;">
+                <label>Размер кристалла</label>
+                <input type="range" id="crystalSize" min="20" max="80" step="5" value="40" oninput="debounceGenerate()">
+            </div>
+            <div class="form-group" style="flex:1;">
+                <label>Уровень моста (Высота)</label>
+                <input type="range" id="bridgeY" min="10" max="70" step="1" value="32" oninput="debounceGenerate()">
+            </div>
+        </div>
+
         <h3>Тексты (Меню)</h3>
         <div class="flex-row">
-            <div class="form-group" style="flex:1;"><label>Заголовок (Старт)</label><input type="text" id="startTitle" value="BRIDGE BUILDER"></div>
-            <div class="form-group" style="flex:1;"><label>Кнопка Старт</label><input type="text" id="startBtn" value="START GAME"></div>
+            <div class="form-group" style="flex:1;"><label>Заголовок (Старт)</label><input type="text" id="startTitle" value="BRIDGE BUILDER" onchange="debounceGenerate()"></div>
+            <div class="form-group" style="flex:1;"><label>Кнопка Старт</label><input type="text" id="startBtn" value="START GAME" onchange="debounceGenerate()"></div>
         </div>
         <div class="flex-row">
-            <div class="form-group" style="flex:1;"><label>Сообщение Победы</label><input type="text" id="winText" value="You crossed the pond!"></div>
-            <div class="form-group" style="flex:1;"><label>Сообщение Поражения</label><input type="text" id="loseText" value="Game over!"></div>
+            <div class="form-group" style="flex:1;"><label>Сообщение Победы</label><input type="text" id="winText" value="You crossed the pond!" onchange="debounceGenerate()"></div>
+            <div class="form-group" style="flex:1;"><label>Сообщение Поражения</label><input type="text" id="loseText" value="Game over!" onchange="debounceGenerate()"></div>
         </div>
-        <div class="form-group"><label>Кнопка Рестарт</label><input type="text" id="restartBtn" value="TRY AGAIN"></div>
+        <div class="form-group"><label>Кнопка Рестарт</label><input type="text" id="restartBtn" value="TRY AGAIN" onchange="debounceGenerate()"></div>
 
         <h3>Задания (Назначаются по очереди)</h3>
         <div class="form-group">
@@ -141,26 +157,26 @@
 
         <div id="input-quiz">
             <div class="flex-row" style="align-items: flex-start;">
-                <div class="form-group" style="flex:1;"><label>ВОПРОСЫ</label><textarea id="qList">He ... playing now.
+                <div class="form-group" style="flex:1;"><label>ВОПРОСЫ</label><textarea id="qList" onchange="debounceGenerate()">He ... playing now.
 They ... go to school.
 What ... your name?</textarea></div>
-                <div class="form-group" style="flex:1.5;"><label>ОТВЕТЫ (Прав | Неправ | Неправ)</label><textarea id="aList">is | are | am
+                <div class="form-group" style="flex:1.5;"><label>ОТВЕТЫ (Прав | Неправ | Неправ)</label><textarea id="aList" onchange="debounceGenerate()">is | are | am
 don't | doesn't | isn't
 is | are | am</textarea></div>
             </div>
         </div>
         <div id="input-fill" style="display:none;">
             <div class="flex-row" style="align-items: flex-start;">
-                <div class="form-group" style="flex:1;"><label>ПРЕДЛОЖЕНИЯ С ПРОПУСКОМ</label><textarea id="fillQList">He ___ playing now.
+                <div class="form-group" style="flex:1;"><label>ПРЕДЛОЖЕНИЯ С ПРОПУСКОМ</label><textarea id="fillQList" onchange="debounceGenerate()">He ___ playing now.
 They ___ go to school.
 What ___ your name?</textarea></div>
-                <div class="form-group" style="flex:1;"><label>ПРАВИЛЬНЫЙ ОТВЕТ</label><textarea id="fillAList">is
+                <div class="form-group" style="flex:1;"><label>ПРАВИЛЬНЫЙ ОТВЕТ</label><textarea id="fillAList" onchange="debounceGenerate()">is
 don't
 is</textarea></div>
             </div>
         </div>
         <div id="input-unscramble" style="display:none;">
-            <div class="form-group"><label>Предложения для сборки</label><textarea id="unscrambleList">I am a good student
+            <div class="form-group"><label>Предложения для сборки</label><textarea id="unscrambleList" onchange="debounceGenerate()">I am a good student
 She likes reading books
 We went to the park</textarea></div>
         </div>
@@ -228,6 +244,9 @@ We went to the park</textarea></div>
                 winText: document.getElementById('winText').value,
                 loseText: document.getElementById('loseText').value,
                 restartBtn: document.getElementById('restartBtn').value,
+                charScale: parseFloat(document.getElementById('charScale').value) || 1,
+                crystalSize: parseInt(document.getElementById('crystalSize').value) || 40,
+                bridgeY: parseInt(document.getElementById('bridgeY').value) || 32,
                 mode: mode,
                 tasks: tasks
             };
@@ -245,7 +264,7 @@ We went to the park</textarea></div>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Montserrat', sans-serif;}
     * { box-sizing: border-box !important; }
     
-    #elt-app { position: absolute; inset: 0; background: url('${conf.imgBg}') center/cover no-repeat; user-select: none; overflow: hidden; }
+    #elt-app { position: absolute; inset: 0; background: url('${conf.imgBg}') center/cover no-repeat; user-select: none; overflow: hidden; outline: none; }
     
     /* Overlay для смены дня и ночи */
     #bg-overlay { position: absolute; inset: 0; background-color: rgba(0,0,0,0); transition: background-color 2s ease; z-index: 1; pointer-events: none;}
@@ -266,7 +285,7 @@ We went to the park</textarea></div>
     /* ИГРОВОЕ ПОЛЕ: МОСТ И ПЕРСОНАЖ */
     #bridge-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none;}
     
-    .elt-plank { position: absolute; width: 22vw; max-width: 270px; height: 90px; background: url('${conf.imgPlank}') center/contain no-repeat; opacity: 0; transform: translateX(-50%) translateY(-30px); transition: opacity 0.4s, transform 0.4s; z-index: 5; filter: drop-shadow(0 15px 20px rgba(0,0,0,0.8)); pointer-events: none; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 20px;}
+    .elt-plank { position: absolute; width: 22vw; max-width: 270px; height: 90px; background: url('${conf.imgPlank}') center/contain no-repeat; opacity: 0; transform: translateX(-50%) translateY(-30px); transition: opacity 0.4s, transform 0.4s; z-index: 5; filter: drop-shadow(0 15px 20px rgba(0,0,0,0.8)); pointer-events: none; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 20px; outline: none !important;}
     
     .elt-plank.next-target { opacity: 0.95; transform: translateX(-50%) translateY(0); cursor: pointer; pointer-events: auto; animation: pulsePlank 1.5s infinite; filter: drop-shadow(0 0 20px ${conf.neonColor}); z-index: 6;}
     .elt-plank.next-target:hover { filter: drop-shadow(0 0 35px ${conf.neonColor}) brightness(1.2); }
@@ -279,7 +298,7 @@ We went to the park</textarea></div>
     @keyframes pulsePlank { 0% { transform: translateX(-50%) translateY(0) scale(1); } 50% { transform: translateX(-50%) translateY(-5px) scale(1.03); } 100% { transform: translateX(-50%) translateY(0) scale(1); } }
 
     /* КРИСТАЛЛЫ */
-    .elt-crystal { width: 40px; height: 40px; background-size: contain; background-position: center; background-repeat: no-repeat; filter: drop-shadow(0 0 10px #fff); animation: floatCrystal 2s ease-in-out infinite; z-index: 7;}
+    .elt-crystal { width: ${conf.crystalSize}px; height: ${conf.crystalSize}px; background-size: contain; background-position: center; background-repeat: no-repeat; filter: drop-shadow(0 0 10px #fff); animation: floatCrystal 2s ease-in-out infinite; z-index: 7;}
     @keyframes floatCrystal { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
     
     .elt-crystal.collected { animation: collectCrystal 0.8s forwards; }
@@ -288,7 +307,7 @@ We went to the park</textarea></div>
     @keyframes breakCrystal { 0% { transform: scale(1); opacity: 1; filter: grayscale(0); } 100% { transform: scale(0.5) translateY(20px); opacity: 0; filter: grayscale(1); } }
 
     /* ПЕРСОНАЖ И ПРЫЖОК */
-    #elt-character { position: absolute; width: 12vw; max-width: 150px; height: 18vw; max-height: 200px; background: url('${conf.imgChar}') bottom center/contain no-repeat; transform: translateX(-50%); z-index: 10; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6)); pointer-events: none;}
+    #elt-character { position: absolute; width: calc(12vw * ${conf.charScale}); max-width: calc(150px * ${conf.charScale}); height: calc(18vw * ${conf.charScale}); max-height: calc(200px * ${conf.charScale}); background: url('${conf.imgChar}') bottom center/contain no-repeat; transform: translateX(-50%); z-index: 10; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6)); pointer-events: none;}
     
     @keyframes jumpArc {
         0% { left: var(--startX); bottom: var(--startY); transform: translateX(-50%) scale(1); }
@@ -320,7 +339,7 @@ We went to the park</textarea></div>
     /* ОТВЕТЫ */
     .elt-ans-grid { display: flex; flex-wrap: wrap; gap: 15px !important; justify-content: center; width: 100%; margin-top: 15px;}
     
-    .elt-btn-ans, .elt-btn-main { appearance: none !important; -webkit-appearance: none !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 1px !important; text-align: center !important; text-decoration: none !important; box-sizing: border-box !important;}
+    .elt-btn-ans, .elt-btn-main { appearance: none !important; -webkit-appearance: none !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 1px !important; text-align: center !important; text-decoration: none !important; box-sizing: border-box !important; outline: none !important;}
     
     .elt-btn-ans { background-color: #1a1a1a !important; color: ${conf.fontColor} !important; border: 3px solid ${conf.neonColor} !important; padding: 15px 35px !important; border-radius: 12px !important; font-family: ${conf.fontFamily} !important; font-size: calc(${conf.fontSize}px * 0.7) !important; cursor: pointer !important; transition: all 0.2s !important; box-shadow: 0 5px 15px rgba(0,0,0,0.9), 0 0 15px ${conf.neonColor} !important;}
     .elt-btn-ans:hover { background-color: ${conf.neonColor} !important; color: #000 !important; transform: scale(1.05) !important; border-color: #fff !important;}
@@ -358,7 +377,7 @@ We went to the park</textarea></div>
     .elt-score-final img { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 0 10px #fff); }
 
     /* Кнопки экранов (УМЕНЬШЕНЫ) */
-    .elt-btn-huge { appearance: none !important; background-color: ${conf.menuBtnColor} !important; color: #000 !important; font-family: 'Montserrat', sans-serif !important; font-weight: 900 !important; font-size: clamp(18px, 3vw, 26px) !important; padding: 15px 45px !important; border: 4px solid #fff !important; border-radius: 40px !important; cursor: pointer !important; transition: all 0.2s !important; box-shadow: 0 10px 20px rgba(0,0,0,0.8), 0 0 20px ${conf.menuBtnColor} !important; text-transform: uppercase !important;}
+    .elt-btn-huge { appearance: none !important; background-color: ${conf.menuBtnColor} !important; color: #000 !important; font-family: 'Montserrat', sans-serif !important; font-weight: 900 !important; font-size: clamp(18px, 3vw, 26px) !important; padding: 15px 45px !important; border: 4px solid #fff !important; border-radius: 40px !important; cursor: pointer !important; transition: all 0.2s !important; box-shadow: 0 10px 20px rgba(0,0,0,0.8), 0 0 20px ${conf.menuBtnColor} !important; text-transform: uppercase !important; outline: none !important;}
     .elt-btn-huge:hover { transform: scale(1.1) !important; background-color: #fff !important; border-color: ${conf.menuBtnColor} !important;}
     
     #btn-win-restart {
@@ -372,7 +391,7 @@ We went to the park</textarea></div>
 </head>
 <body>
 
-<div id="elt-app">
+<div id="elt-app" tabindex="0">
     <div id="bg-overlay"></div>
     
     <div id="top-bar">
@@ -417,6 +436,17 @@ We went to the park</textarea></div>
 
 <script>
 (function(){
+    // ЖЕСТКАЯ БЛОКИРОВКА КЛАВИАТУРЫ ОТ ПЛАТФОРМ
+    window.addEventListener('keydown', (e) => {
+        if(['Backspace', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) {
+            e.stopPropagation();
+        }
+        // Блокировка случайного срабатывания Enter на дощечках
+        if(e.key === 'Enter' && e.target.classList.contains('elt-plank')) {
+            e.preventDefault();
+        }
+    }, {passive: false, capture: true});
+
     const dict = {
         EN: { check: "CHECK", unscramble: "Put the words in order:" },
         RU: { check: "ПРОВЕРИТЬ", unscramble: "Соберите предложение:" },
@@ -435,6 +465,7 @@ We went to the park</textarea></div>
     const TIMER_SEC = ${conf.timerSec};
     const TOTAL_STEPS = 10; 
     const USE_DAY_NIGHT = ${conf.useDayNight};
+    const BRIDGE_Y = ${conf.bridgeY}; // Регулируемая высота моста
 
     const game = {
         currentStep: 0,
@@ -443,7 +474,7 @@ We went to the park</textarea></div>
         timerInt: null,
         timeLeft: 0,
         plankData: [],
-        charPos: { x: 5, y: 35 }, 
+        charPos: { x: 5, y: BRIDGE_Y + 3 }, 
         isFirstTry: true, 
         
         charEl: document.getElementById('elt-character'),
@@ -454,11 +485,19 @@ We went to the park</textarea></div>
         timerDisplay: document.getElementById('timer-display'),
         scoreText: document.getElementById('score-text'),
         bgOverlay: document.getElementById('bg-overlay'),
+        appContainer: document.getElementById('elt-app'),
 
         init: function() {
             document.getElementById('btn-start').onclick = () => this.startGame();
             document.getElementById('btn-win-restart').onclick = () => this.startGame();
             document.getElementById('btn-try').onclick = () => this.startGame();
+            
+            // Клик по фону снимает фокус с элементов, чтобы Enter не срабатывал
+            this.appContainer.addEventListener('mousedown', (e) => {
+                if(e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+                    this.appContainer.focus();
+                }
+            });
         },
 
         startGame: function() {
@@ -472,7 +511,7 @@ We went to the park</textarea></div>
             
             this.charEl.classList.remove('falling', 'jumping', 'joy-jumping');
             
-            this.charPos = { x: 5, y: 35 };
+            this.charPos = { x: 5, y: BRIDGE_Y + 3 };
             this.charEl.style.left = this.charPos.x + '%';
             this.charEl.style.bottom = this.charPos.y + '%';
             
@@ -499,7 +538,7 @@ We went to the park</textarea></div>
             
             const startX = 10; 
             const endX = 85; 
-            const archBaseY = 32; 
+            const archBaseY = BRIDGE_Y; 
             const archHeight = 10; 
             
             let crystalSteps = [];
@@ -532,7 +571,8 @@ We went to the park</textarea></div>
                     hasCrystal = true;
                 }
                 
-                p.onclick = () => {
+                p.onclick = (e) => {
+                    e.preventDefault(); e.stopPropagation();
                     if(this.currentStep === i && p.classList.contains('next-target')) {
                         this.showTask();
                     }
@@ -588,6 +628,9 @@ We went to the park</textarea></div>
         },
 
         showTask: function() {
+            // Снимаем фокус с дощечки, чтобы случайный Enter ничего не сломал
+            if(document.activeElement) document.activeElement.blur();
+
             this.isFirstTry = true; 
             this.plankData[this.currentStep].el.classList.remove('next-target');
             this.plankData[this.currentStep].el.classList.add('built');
@@ -609,7 +652,10 @@ We went to the park</textarea></div>
                 opts.sort(() => Math.random() - 0.5);
                 opts.forEach(opt => {
                     let btn = document.createElement('button'); btn.className = 'elt-btn-ans'; btn.innerText = opt.t;
-                    btn.onclick = () => { if(opt.corr) this.taskSuccess(); else this.taskFail(); };
+                    btn.onclick = (e) => { 
+                        e.target.blur(); // Снимаем фокус с кнопки
+                        if(opt.corr) this.taskSuccess(); else this.taskFail(); 
+                    };
                     grid.appendChild(btn);
                 });
                 this.ansBox.appendChild(grid);
@@ -624,8 +670,16 @@ We went to the park</textarea></div>
                     if(inp.value.trim().toLowerCase() === task.c.trim().toLowerCase()) this.taskSuccess();
                     else { this.taskFail(); setTimeout(()=>inp.focus(), 500); }
                 };
-                btn.onclick = checkAns;
-                inp.onkeydown = (e) => { if(e.key === 'Enter') checkAns(); };
+                
+                btn.onclick = (e) => { e.target.blur(); checkAns(); };
+                
+                // Дополнительная защита инпута
+                inp.onkeydown = (e) => { 
+                    e.stopPropagation();
+                    if(e.key === 'Enter') { e.preventDefault(); checkAns(); } 
+                };
+                inp.onkeyup = (e) => e.stopPropagation();
+                inp.onkeypress = (e) => e.stopPropagation();
                 
                 this.ansBox.appendChild(inp); this.ansBox.appendChild(btn);
                 setTimeout(() => inp.focus(), 300);
@@ -645,7 +699,8 @@ We went to the park</textarea></div>
                     bank.appendChild(wEl);
                 });
 
-                btn.onclick = () => {
+                btn.onclick = (e) => {
+                    e.target.blur(); // Снимаем фокус с кнопки
                     let ans = Array.from(target.children).map(el => el.innerText).join(' ');
                     if(ans === task.q) this.taskSuccess();
                     else { this.taskFail(); setTimeout(() => { while(target.firstChild) bank.appendChild(target.firstChild); upd(); }, 400); }
@@ -734,7 +789,7 @@ We went to the park</textarea></div>
             this.charEl.style.setProperty('--midY', (this.charPos.y + 15) + '%');
             
             let shoreX = 94; // Берег (остается на экране)
-            let shoreY = 35; // Высота берега
+            let shoreY = BRIDGE_Y + 3; // Высота берега автоматически подстроена под мост
             
             this.charEl.style.setProperty('--endX', shoreX + '%'); 
             this.charEl.style.setProperty('--endY', shoreY + '%'); 
