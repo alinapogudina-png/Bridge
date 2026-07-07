@@ -10,6 +10,8 @@
         .editor-panel, .preview-panel { background-color: #4a364d; padding: 25px; border-radius: 15px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); }
         .editor-panel { width: 45%; display: flex; flex-direction: column; overflow-y: auto; }
         .preview-panel { width: 55%; display: flex; flex-direction: column; position: relative; padding-bottom: 40px;}
+        .editor-panel::-webkit-scrollbar { width: 8px; }
+        .editor-panel::-webkit-scrollbar-thumb { background: #7b1fa2; border-radius: 4px; }
         
         h1, h2 { color: #e1bee7; font-weight: 700; letter-spacing: 1px; font-size: 28px; margin-top: 0; text-align: center; }
         h3 { color: #ce93d8; font-size: 16px; margin-bottom: 10px; border-bottom: 1px solid #7b1fa2; padding-bottom: 5px; margin-top: 25px;}
@@ -31,6 +33,12 @@
         
         #generated-code { height: 80px; margin-top: 10px; color: #a7d129; font-family: monospace; font-size: 11px;}
         .copyright { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+        
+        .input-with-button { display: flex; gap: 10px; }
+        .input-with-button input { flex: 1; }
+        .upload-btn { padding: 0 15px; border-radius: 8px; border: 1px solid #7b1fa2; background-color: #614c65; color: #e1bee7; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        .upload-btn:hover { background-color: rgba(225, 190, 231, 0.2); border-color: #e1bee7; }
+        .help-text { font-size: 11px; color: #b39ddb; margin-top: 5px; line-height: 1.4;}
     </style>
 </head>
 <body>
@@ -107,16 +115,64 @@
         </div>
 
         <h3>Картинки</h3>
-        <div class="form-group"><label>Фон игры (Пруд)</label><input type="url" id="imgBg" value="https://i.postimg.cc/jdxfYGwB/27d28f67e42452699d08a83808d07712-b7cedae0-31c4-46fa-ac39-8d87ee501724.jpg" onchange="debounceGenerate()"></div>
-        <div class="flex-row">
-            <div class="form-group" style="flex:1;"><label>Персонаж</label><input type="url" id="imgChar" value="https://i.postimg.cc/HksbbjQ5/Untitled-design.png" onchange="debounceGenerate()"></div>
-            <div class="form-group" style="flex:1;"><label>Иконка Жизней</label><input type="url" id="imgHeart" value="https://i.postimg.cc/bry1Lv7c/ko-FEJna.png" onchange="debounceGenerate()"></div>
+        <div class="form-group">
+            <label>Фон игры (Пруд)</label>
+            <div class="input-with-button">
+                <input type="text" id="imgBg" value="https://i.postimg.cc/jdxfYGwB/27d28f67e42452699d08a83808d07712-b7cedae0-31c4-46fa-ac39-8d87ee501724.jpg" onchange="debounceGenerate()">
+                <button class="upload-btn" onclick="document.getElementById('imgBg-file').click()" title="Загрузить файл">📂</button>
+            </div>
+            <input type="file" id="imgBg-file" accept="image/*" style="display:none;" data-target="imgBg" data-limit="5242880" onchange="handleImageUpload(event)">
+            <div class="help-text">Ссылка или файл (до 5 МБ).</div>
         </div>
         <div class="flex-row">
-            <div class="form-group" style="flex:1;"><label>Секция моста (Доска)</label><input type="url" id="imgPlank" value="https://i.postimg.cc/8556rYMD/ko-FEJna2.png" onchange="debounceGenerate()"></div>
-            <div class="form-group" style="flex:1;"><label>Секрет (Кристалл)</label><input type="url" id="imgCrystal" value="https://i.postimg.cc/y86P1Lxt/pngwing-com-(75).png" onchange="debounceGenerate()"></div>
+            <div class="form-group" style="flex:1;">
+                <label>Персонаж</label>
+                <div class="input-with-button">
+                    <input type="text" id="imgChar" value="https://i.postimg.cc/HksbbjQ5/Untitled-design.png" onchange="debounceGenerate()">
+                    <button class="upload-btn" onclick="document.getElementById('imgChar-file').click()" title="Загрузить файл">📂</button>
+                </div>
+                <input type="file" id="imgChar-file" accept="image/*" style="display:none;" data-target="imgChar" data-limit="2097152" onchange="handleImageUpload(event)">
+                <div class="help-text">(до 2 МБ)</div>
+            </div>
+            <div class="form-group" style="flex:1;">
+                <label>Иконка Жизней</label>
+                <div class="input-with-button">
+                    <input type="text" id="imgHeart" value="https://i.postimg.cc/bry1Lv7c/ko-FEJna.png" onchange="debounceGenerate()">
+                    <button class="upload-btn" onclick="document.getElementById('imgHeart-file').click()" title="Загрузить файл">📂</button>
+                </div>
+                <input type="file" id="imgHeart-file" accept="image/*" style="display:none;" data-target="imgHeart" data-limit="2097152" onchange="handleImageUpload(event)">
+                <div class="help-text">(до 2 МБ)</div>
+            </div>
         </div>
-        <div class="form-group"><label>Рамка вопроса</label><input type="url" id="imgQFrame" value="https://i.postimg.cc/L6v2GWjd/Besplatnye-materialy-dla-detej.png" onchange="debounceGenerate()"></div>
+        <div class="flex-row">
+            <div class="form-group" style="flex:1;">
+                <label>Секция моста (Доска)</label>
+                <div class="input-with-button">
+                    <input type="text" id="imgPlank" value="https://i.postimg.cc/8556rYMD/ko-FEJna2.png" onchange="debounceGenerate()">
+                    <button class="upload-btn" onclick="document.getElementById('imgPlank-file').click()" title="Загрузить файл">📂</button>
+                </div>
+                <input type="file" id="imgPlank-file" accept="image/*" style="display:none;" data-target="imgPlank" data-limit="2097152" onchange="handleImageUpload(event)">
+                <div class="help-text">(до 2 МБ)</div>
+            </div>
+            <div class="form-group" style="flex:1;">
+                <label>Секрет (Кристалл)</label>
+                <div class="input-with-button">
+                    <input type="text" id="imgCrystal" value="https://i.postimg.cc/y86P1Lxt/pngwing-com-(75).png" onchange="debounceGenerate()">
+                    <button class="upload-btn" onclick="document.getElementById('imgCrystal-file').click()" title="Загрузить файл">📂</button>
+                </div>
+                <input type="file" id="imgCrystal-file" accept="image/*" style="display:none;" data-target="imgCrystal" data-limit="2097152" onchange="handleImageUpload(event)">
+                <div class="help-text">(до 2 МБ)</div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Рамка вопроса</label>
+            <div class="input-with-button">
+                <input type="text" id="imgQFrame" value="https://i.postimg.cc/L6v2GWjd/Besplatnye-materialy-dla-detej.png" onchange="debounceGenerate()">
+                <button class="upload-btn" onclick="document.getElementById('imgQFrame-file').click()" title="Загрузить файл">📂</button>
+            </div>
+            <input type="file" id="imgQFrame-file" accept="image/*" style="display:none;" data-target="imgQFrame" data-limit="2097152" onchange="handleImageUpload(event)">
+            <div class="help-text">(до 2 МБ)</div>
+        </div>
         
         <h3>Размеры и Позиции</h3>
         <div class="flex-row">
@@ -192,6 +248,31 @@ We went to the park</textarea></div>
     </div>
 
     <script>
+        function handleImageUpload(event) {
+            const fileInput = event.target;
+            const targetInputId = fileInput.dataset.target;
+            const sizeLimit = parseInt(fileInput.dataset.limit);
+            const targetInput = document.getElementById(targetInputId);
+
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            if (file.size > sizeLimit) {
+                alert(`Файл слишком большой! Макс. размер: ${(sizeLimit / 1024 / 1024).toFixed(1)} МБ.`);
+                fileInput.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                targetInput.value = e.target.result;
+                debounceGenerate();
+            };
+            reader.onerror = () => alert('Не удалось прочитать файл.');
+            reader.readAsDataURL(file);
+            fileInput.value = '';
+        }
+        
         function toggleTaskInputs() {
             let mode = document.getElementById('gameMode').value;
             document.getElementById('input-quiz').style.display = mode === 'quiz' ? 'block' : 'none';
